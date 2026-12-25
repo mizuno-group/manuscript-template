@@ -1,0 +1,21 @@
+# Local build products. Keep PDF figures in materials/ under version control.
+/main.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.synctex.gz(busy)
+*.toc
+*.lof
+*.lot
+*.xdv
+*.dvi
+*.run.xml
+*.bcf
+.DS_Store
+Thumbs.db
+*~
