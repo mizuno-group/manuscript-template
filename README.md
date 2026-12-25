@@ -101,8 +101,27 @@ code .
 
 - **結果と考察**　例えば「精度が上がった」と書く際は何を予測し，何と比べてどれだけ上がったのかを示します。なぜ上がったと考えるかは結果と区別して書いてください。`info` では対応する結果の直後に考察を置き，最後の節に結論をまとめます。
 - **方法**　`\begin{methods}` と `\end{methods}` の間に一度だけ書きます。出力位置は設定に応じて変わります。`\printmethods` は残してください。
-- **図表**　例えば `materials/figure1.pdf` を用意し，巻末の `\begin{figure}` から `\end{figure}` までの各行の先頭の `%` を外します。本文で `Fig.~\ref{fig:main}` と書くと図番号が入ります。図を増やす際は `\label{...}` の名前も変えます。表の例も同じ箇所にあります。
 - **補足資料**　末尾の `\startsupplement` の後に書きます。図，表，および式はそれぞれ S1 から始まります。補足がなければ冒頭の `\withsifalse` の前の `%` を外してください。
+
+### 図を入れる
+
+グラフや模式図は **PDF**（ベクター形式）で書き出すと，拡大しても線や文字が鮮明です。顕微鏡画像やヒートマップには **PNG** が便利です。写真は **JPEG** のままでも使えます。
+
+例えば `materials/figure1.pdf` を用意し，`main.tex` の巻末にある `\begin{figure}` から `\end{figure}` までの各行の先頭の `%` を外します。図を読み込む行では拡張子を省いています。
+
+```tex
+\includegraphics[width=.95\linewidth]{materials/figure1}
+```
+
+本文で `Fig.~\ref{fig:main}` と書くと図番号が入ります。図を増やす際は `\label{...}` の名前も変えてください。表の例も巻末にあります。
+
+**図の差し替え**　例えば `figure1.pdf` を `figure1.png` に差し替える場合は，古い PDF を `materials/` から外します。原稿に古い図が残る場合は，Ubuntu の論文フォルダで `latexmk -g -pdf main.tex` を実行してください。
+
+**SVG の変換**　SVG は編集用に残し，原稿には PDF を使います。初回は Ubuntu で `sudo apt install inkscape` を実行してください。論文フォルダで以下を実行すると PDF ができます。SVG を修正した際も同じコマンドで更新できます。
+
+```bash
+inkscape materials/figure1.svg --export-filename=materials/figure1.pdf
+```
 
 <a id="references"></a>
 ## Paperpile から文献を入れる
