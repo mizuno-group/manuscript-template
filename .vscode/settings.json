@@ -1,0 +1,9 @@
+{
+  "[latex]": {
+    "editor.wordWrap": "on"
+  },
+  "latex-workshop.latex.build.enableMagicComments": false,
+  "latex-workshop.latex.recipe.default": "latexmk",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab"
+}

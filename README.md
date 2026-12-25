@@ -2,85 +2,88 @@
 
 研究室で英文の原著論文を書くときのテンプレートです。生命科学系も情報系も同じファイルを使います。本文は `main.tex` に書き，引用する文献は `paperpile.bib` に，図は `materials/` に入れてください。
 
-初めて使う方はひとまず見本の PDF を出してみてください。著者名やタイトルはその後で変えれば大丈夫です。
+Windows では **WSL + VS Code + LaTeX Workshop** を使います。まずは見本のタイトルを変えて保存し，隣に開いた PDF にも反映されることを確認してみてください。
 
-- [Windows で書く場合](#wsl)は WSL 上の Ubuntu で PDF を作ります。エディタは普段使っているもので構いません。
-- [Overleaf で書く場合](#overleaf)はブラウザだけで始められます。共同で原稿に手を入れる際に便利です。
+[初回の準備](#setup) · [原稿を開く](#open) · [論文を書く](#writing) · [文献を入れる](#references) · [共著者と共有する](#share) · [Overleaf で書く](#overleaf) · [困ったとき](#help)
 
-どちらで書く場合も[論文の構成](#writing)と[文献の入れ方](#references)は共通です。共同執筆の際は GitHub と Overleaf のどちらにある原稿を更新するかを最初に決めておいてください。
+<a id="setup"></a>
+## 初回の準備
 
-<a id="wsl"></a>
-## Windows で書く
+### 1. Windows に VS Code と WSL を入れる
 
-### 1. Ubuntu を使えるようにする
-
-すでに WSL で Ubuntu を使っていれば次に進んでください。初めての方は Windows のスタートメニューから PowerShell を管理者として開き，以下を実行します。
+1. [VS Code](https://code.visualstudio.com/download) の Windows 版をインストールします。途中で **Add to PATH** にチェックを入れてください。
+2. VS Code で **Ctrl + Shift + X** を押して拡張機能を開き，[WSL](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)（Microsoft）をインストールします。
+3. Windows のスタートメニューから PowerShell を管理者として開き，以下を実行します。すでに WSL で Ubuntu を使っている方はこの手順を省いてください。
 
 ```powershell
 wsl --install -d Ubuntu
 ```
 
-再起動を求められたら Windows を再起動します。スタートメニューから Ubuntu を開き，初回にユーザー名とパスワードを設定してください。パスワードは入力しても画面には表示されません。
+再起動を求められたら Windows を再起動します。スタートメニューから Ubuntu を開き，初回にユーザー名とパスワードを設定してください。入力中のパスワードは画面に表示されません。
 
-**ここから先のコマンドは Ubuntu で実行します。**  TeX のインストールは多少時間がかかりますが，最初の一度で済みます。
+### 2. Ubuntu に TeX と Git を入れる
+
+**ここから先のコマンドは Ubuntu で実行します。** PDF は Ubuntu 側で作るので，Windows 側に TeX を入れる必要はありません。
 
 ```bash
 sudo apt update
-sudo apt install git gh nano latexmk texlive-latex-extra texlive-fonts-recommended lmodern
+sudo apt install git gh latexmk texlive-latex-extra texlive-fonts-recommended lmodern
+```
+
+論文用のリポジトリにアクセスできる GitHub アカウントでログインします。表示された案内に沿ってブラウザで認証してください。すでに Ubuntu から GitHub とやり取りできていれば，次の 2 行は省いて構いません。
+
+```bash
 gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git
 ```
 
-GitHub には原稿を読み書きするアカウントでログインします。すでに GitHub との間で原稿をやり取りできている方は最後の 2 行を省いて構いません。
+### 3. 論文用のリポジトリを手元に置く
 
-### 2. 論文ごとにリポジトリを作る
+**テンプレートは公開しています。原稿は論文ごとに Private のリポジトリを作り，そちらに置いてください。** 共著者から論文用の URL をもらっていれば，そのまま次のコマンドに進みます。
 
-**研究室のテンプレートは公開しています。原稿は論文ごとに Private のリポジトリを作って，そちらに置いてください。** 共著者がすでに作っていれば，同じものを使います。
+自分で作る場合は GitHub にログインし，[研究室のテンプレート](https://github.com/mizuno-group/manuscript-template)から **Use this template → Create a new repository** を選びます。保存先は原則 `mizuno-group` とし，論文用の名前を付けて **Private** で作成します。作成できない場合は研究室の管理者に相談してください。
 
-[研究室のテンプレート](https://github.com/mizuno-group/manuscript-template)を開き，**Use this template → Create a new repository** を選びます。保存先と論文用の名前を指定し，**Private** を選んで作成します。研究室で引き継ぐ原稿は，できるだけ `mizuno-group` に置いてください。
-
-手元に clone するのは，今作った論文用のリポジトリです。これで `git push` の送り先（`origin`）も論文用になるので，自分で設定し直す必要はありません。
-
-以下の `OWNER` と `PAPER` を作成したリポジトリの URL にある所有者名とリポジトリ名に置き換えます。例えば URL が `https://github.com/example/paper-liver` なら `OWNER/PAPER` は `example/paper-liver` です。
+例えば論文用の URL が `https://github.com/mizuno-group/paper-liver` なら以下のようにします。以降の `mizuno-group/paper-liver` と `paper-liver` は自分の論文に合わせて読み替えてください。
 
 ```bash
 mkdir -p ~/papers
 cd ~/papers
-gh repo clone OWNER/PAPER
-cd PAPER
+gh repo clone mizuno-group/paper-liver
+cd paper-liver
 git remote -v
-latexmk -pdf main.tex
-explorer.exe .
+code .
 ```
 
-`git remote -v` に論文用の URL が出ていることと，GitHub 上で論文名の横に **Private** と表示されることを確認してください。送り先が `mizuno-group/manuscript-template` の場合は，そのまま push しないでください。論文用のリポジトリを別のフォルダに clone し，手を入れた原稿や図だけをそちらにコピーします。
+`git remote -v` に論文用の URL が出ていることと，GitHub 上の **Private** の表示を確認してください。送り先を自分で設定し直す必要はありません。
 
-開いたフォルダにある `main.pdf` を見てください。本文の後に図表と補足資料があり，本文中の図番号をクリックして図に移れれば準備完了です。
+### 4. VS Code で見本の PDF を開く
 
-### 3. 書いたところを PDF で見る
+1. フォルダを信頼するか聞かれたら，自分で作成した原稿か，出所と中身を確認した原稿に限って信頼します。VS Code の左下に **WSL: Ubuntu** と表示され，左のファイル一覧に `main.tex` があれば先に進みます。
+2. このウィンドウで **Ctrl + Shift + X** を押し，[LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)（James Yu）を **WSL 側** にインストールします。**Install in WSL: Ubuntu** と出たら，そちらを選んでください。
+3. **Ctrl + Shift + E** でファイル一覧に戻り，`main.tex` を開きます。**Ctrl + Alt + B** で PDF を作り，処理が終わったら **Ctrl + Alt + V** で開きます。
+4. `main.tex` の `A concise title stating the main finding` を好きな英語のタイトルに変え，**Ctrl + S** を押します。PDF の 1 ページ目に新しいタイトルが出れば準備完了です。
 
-例えば Ubuntu で `nano main.tex` を実行してタイトルを変えてみてください。Ctrl + O，Enter で保存し，Ctrl + X で終了します。もう一度 `latexmk -pdf main.tex` を実行すると PDF が更新されます。引用や図表の番号をそろえるために必要な処理も latexmk が行います。
+共著者がすでに書き始めている場合は PDF を開くところまでで十分です。
 
-原稿を保存するたびに PDF を作り直したい場合は，別のターミナルで同じフォルダに移動し，以下を実行しておくと便利です。Ctrl + C で終了します。
+<a id="open"></a>
+## 次回からの開き方
+
+Ubuntu を開き，以下を実行します。`git pull --ff-only` で共著者の変更を取り込んでから原稿を開きます。
 
 ```bash
-latexmk -pdf -pvc -view=none main.tex
+cd ~/papers/paper-liver
+git pull --ff-only
+code .
 ```
 
-<a id="overleaf"></a>
-## Overleaf で書く
+`code .` の最後のピリオドは「今いるフォルダ」を指します。フォルダごと開くと，この論文の[設定](.vscode/settings.json)が読み込まれます。長い英文は画面の幅に合わせて折り返され，`main.tex` を保存するたびに `latexmk` が引用や図表の番号をそろえて PDF を更新します。
 
-1. GitHub の **Code → Download ZIP** でテンプレートを取得します。配布用の ZIP を受け取っていればそちらを使ってください。
-2. Overleaf で **New project → Existing project (.zip)** を選び，ZIP を読み込みます。
-3. `main.tex` を開き，**Recompile** を押します。設定は **Main document** が `main.tex`，**Compiler** が `pdfLaTeX` です。
-
-GitHub の ZIP で全ファイルが一つのフォルダに入った場合は，その中身を一階層上に移してください。`main.tex` と `manuscript.sty` がプロジェクト直下に並び，`materials/` の中に図があれば WSL と同じ原稿が使えます。
-
-WSL で執筆中の原稿を Overleaf に移すときは変更をコミットしてから次のコマンドで ZIP を作れます。ひとつ上のフォルダにできる `manuscript.zip` には，直近のコミットに含まれる原稿と図が入ります。
-
-```bash
-git archive --format=zip --output=../manuscript.zip HEAD main.tex manuscript.sty paperpile.bib materials
-```
+| やりたいこと | 操作 |
+| --- | --- |
+| 原稿の横に PDF を開く | `main.tex` で **Ctrl + Alt + V** |
+| 書いている箇所を PDF で見る | 本文にカーソルを置いて **Ctrl + Alt + J** |
+| PDF から本文に戻る | PDF の該当箇所を **Ctrl + クリック** |
+| 文献や図だけを差し替えた後に PDF を作り直す | `main.tex` で **Ctrl + Alt + B** |
 
 <a id="writing"></a>
 ## 論文を書く
@@ -104,13 +107,13 @@ git archive --format=zip --output=../manuscript.zip HEAD main.tex manuscript.sty
 <a id="references"></a>
 ## Paperpile から文献を入れる
 
-文献を追加する際には文献の書誌情報を登録する作業と，本文のどこで引用するかを示す作業があります。前者を `paperpile.bib` に，後者を `main.tex` に書きます。
+書誌情報は `paperpile.bib` にまとめ，本文には引用キーだけを書きます。
 
 ### まず 1 報引用する
 
-1. Paperpile で文献を選び，**Ctrl + B** で BibTeX をコピーします。`paperpile.bib` の末尾に貼り付けてください。すでに登録した文献ならこの作業は不要です。
-2. 同じ文献を選んだ状態で **Ctrl + K** を押し，引用キーをコピーします。本文の引用箇所に `\citep{引用キー}` と書き，波括弧の中をコピーしたキーに置き換えます。Mac では Ctrl の代わりに Command を使います。
-3. PDF を作り直し，本文に番号が入り，References に意図した文献が出ていることを確認します。
+1. Paperpile で文献を選び，**Ctrl + B** で BibTeX をコピーします。`paperpile.bib` の末尾に貼り付けて保存してください。すでに登録した文献ならこの作業は不要です。
+2. `main.tex` の引用箇所に `\citep{}` と書きます。Paperpile で同じ文献を選び，**Ctrl + K** で引用キーをコピーして波括弧の中に貼り付けてください。VS Code で `\citep{` と打った際に候補が出れば，そこから選んでも構いません。
+3. `main.tex` を保存し，本文に番号が入り，References に意図した文献が出ていることを確認します。
 
 試しに見本の文献を使う場合は，`\examplesfalse` にして Introduction に次の一文を入れてください。書誌情報は登録してあります。
 
@@ -129,9 +132,10 @@ Wilkinson and colleagues proposed the FAIR principles for research data~\citep{w
 - **GitHub**　Paperpile の **Workflows and Integrations → BibTeX Export** で論文用フォルダを選び，出力先に論文のリポジトリ，ブランチ，および `paperpile.bib` を指定します。共有フォルダは自動出力の対象外です。Paperpile Bot を共同編集者として招待する必要があるので，利用する場合は事前にリポジトリの管理者に相談してください。更新後は `git pull --ff-only` で手元に反映します。
 - **Overleaf**　Paperpile の **Workflows and Integrations → Overleaf Integration** で論文用フォルダのリンクを取得します。見本の `paperpile.bib` を別名に変えてから，**New File → From External URL** でリンク先を `paperpile.bib` として追加します。変更が反映されない場合はリンクしたファイルを更新してください。リンクを知っている人は文献一覧を取得できるため，原稿や Git には書き込みません。
 
+<a id="share"></a>
 ## 原稿を共有する
 
-GitHub を使う場合は，作業を始める前に `git pull --ff-only` で共著者の変更を取り込みます。作業が一区切りついたら，以下のように変更内容を確認してから共有します。
+**Ctrl + S で保存した段階では，変更は手元にしかありません。** 作業が一区切りついたら，VS Code の「ターミナル」から「新しいターミナル」を開き，変更内容を確認してから GitHub に送ります。以下は本文と文献を更新した場合の例です。
 
 ```bash
 git status
@@ -147,7 +151,7 @@ git push
 
 原稿を見てもらう際は冒頭の `\reviewtrue` の前の `%` を外すと行番号が付きます。`\blindtrue` は PDF 上の著者欄と謝辞等を隠します。匿名査読に出す際は本文やリンクに残る名前と，提出するソースや図の情報も確認してください。
 
-Overleaf で執筆していた場合も，投稿時には PDF とソース一式を同じ版で残しておいてください。査読後にどこをどう変えたかをたどる際に役立ちます。
+投稿時には PDF とソース一式を同じ版で残しておいてください。査読後にどこをどう変えたかをたどる際に役立ちます。
 
 ### Codex で推敲する場合
 
@@ -155,15 +159,37 @@ Overleaf で執筆していた場合も，投稿時には PDF とソース一式
 
 > Figure 2 と Results の対応を見てください。比較の相手や分母が読み取れない箇所と，図から言える範囲を越えている記述を挙げてください。今回は指摘だけで構いません。原稿はまだ変更しないでください。
 
+<a id="overleaf"></a>
+## Overleaf で書く
+
+共同で原稿に手を入れる際は，GitHub と Overleaf のどちらにある原稿を更新するかを最初に決めてください。Overleaf だけで書く場合は WSL や VS Code の準備は不要です。
+
+1. GitHub の **Code → Download ZIP** でテンプレートを取得します。配布用の ZIP を受け取っていればそちらを使ってください。
+2. Overleaf で **New project → Existing project (.zip)** を選び，ZIP を読み込みます。
+3. `main.tex` を開き，**Recompile** を押します。設定は **Main document** が `main.tex`，**Compiler** が `pdfLaTeX` です。
+
+GitHub の ZIP で全ファイルが一つのフォルダに入った場合は，その中身を一階層上に移してください。`main.tex` と `manuscript.sty` がプロジェクト直下に並び，`materials/` の中に図があれば WSL と同じ原稿が使えます。
+
+WSL で執筆中の原稿を Overleaf に移すときは変更をコミットしてから次のコマンドで ZIP を作れます。ひとつ上のフォルダにできる `manuscript.zip` には，直近のコミットに含まれる原稿と図が入ります。
+
+```bash
+git archive --format=zip --output=../manuscript.zip HEAD main.tex manuscript.sty paperpile.bib materials
+```
+
+<a id="help"></a>
 ## うまくいかないとき
 
 | 症状 | どこを見るか |
 | --- | --- |
-| PDF ができない | ログの最初のエラーを見ます。図のファイル名と大文字・小文字，および `{` と `}` の対応を確認してください。 |
+| `code .` が使えない | Windows 版 VS Code のインストール時に **Add to PATH** を選んだか確認し，Ubuntu を開き直します。 |
+| 左下に WSL の表示がない | Windows 側で WSL 拡張機能を確認し，Ubuntu の論文フォルダから `code .` で開き直します。 |
+| 保存しても PDF が変わらない | WSL 側に LaTeX Workshop が入っているか確認し，`main.tex` で **Ctrl + Alt + B** を押します。 |
+| PDF ができない | Ubuntu の論文フォルダで `latexmk -pdf -halt-on-error main.tex` を実行し，最初のエラーを確認します。`latexmk` が見つからなければ[初回の準備](#setup)の手順 2 に戻ります。 |
+| `git remote -v` に `mizuno-group/manuscript-template` が出る | そのまま push せず，論文用のリポジトリを別のフォルダに clone し，編集した原稿や図だけをそちらにコピーします。 |
 | 引用が `?` になる | `\citep{...}` の中身と `paperpile.bib` の `@article{` 等の直後にあるキーを照合します。 |
 | 図番号が `??` になる | `\label` が `\caption` の後にあるか，本文の `\ref` と名前が一致しているかを確認します。 |
 | 見本が消えない | `main.tex` の冒頭が `\examplesfalse` になっているか，正しいプロジェクトを開いているかを確認します。 |
 
 ### 公式の手順
 
-[WSL のインストール](https://learn.microsoft.com/ja-jp/windows/wsl/install) · [GitHub テンプレート](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) · [Overleaf へのアップロード](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project) · [Paperpile の引用操作](https://help.paperpile.com/h/copy-paste-latex-commands/) · [BibTeX の同期](https://paperpile.com/h/sync-bibtex-files/) · [Overleaf との連携](https://paperpile.com/h/overleaf/)
+[WSL のインストール](https://learn.microsoft.com/ja-jp/windows/wsl/install) · [VS Code と WSL](https://code.visualstudio.com/docs/remote/wsl) · [LaTeX Workshop](https://github.com/James-Yu/LaTeX-Workshop/wiki) · [GitHub テンプレート](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) · [Overleaf へのアップロード](https://docs.overleaf.com/managing-projects-and-files/uploading-a-project) · [Paperpile の引用操作](https://help.paperpile.com/h/copy-paste-latex-commands/) · [BibTeX の同期](https://paperpile.com/h/sync-bibtex-files/) · [Overleaf との連携](https://paperpile.com/h/overleaf/)
