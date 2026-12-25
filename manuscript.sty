@@ -1,0 +1,294 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{manuscript}[2026/12/25 Shared manuscript layout]
+\newif\iflife
+\DeclareOption{life}{\lifetrue}
+\DeclareOption{info}{\lifefalse}
+\ExecuteOptions{life}
+\ProcessOptions\relax
+\newif\ifexamples
+\newif\ifreview
+\newif\ifblind
+\newif\ifwithsi
+\withsitrue
+\newcommand{\modeTitle}[2]{\iflife#1\else#2\fi}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern,mathpazo}
+\RequirePackage[scaled=.91]{helvet}
+\RequirePackage[a4paper,left=26mm,right=26mm,top=27mm,bottom=25mm,
+  headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\RequirePackage{microtype,amsmath,amssymb,graphicx,booktabs,array,tabularx}
+\RequirePackage{titlesec,caption,fancyhdr,etoolbox}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[mathlines]{lineno}
+\RequirePackage[hidelinks,bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\urlstyle{same}
+\graphicspath{{materials/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.4pt plus 1pt minus .5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt}
+\setlength{\bibsep}{3pt}
+\renewcommand{\bibfont}{\small}
+\renewcommand{\arraystretch}{1.18}
+\linespread{1.075}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setcounter{secnumdepth}{\modeTitle{0}{2}}
+\setcounter{tocdepth}{2}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalfont\sffamily\bfseries}{\thesubsubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 1pt minus 1pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{1pt}
+\captionsetup{font={small,sf},labelfont=bf,labelsep=period,
+  justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top}
+\newcommand{\ArticleType}{RESEARCH ARTICLE}
+\newcommand{\Status}{\ifexamples\modeTitle{Life sciences}{Computational research}\enspace / \enspace Writing template\fi}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\RunningTitle}
+\fancyhead[R]{\footnotesize\sffamily\ArticleType}
+\fancyfoot[L]{\footnotesize\sffamily\Status}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\leaders\hrule height .55pt\hfill}}
+\renewcommand\linenumberfont{\normalfont\scriptsize\sffamily}
+\newcommand{\frontmatter}{%
+  \hypersetup{pdftitle={\PaperTitle}}%
+  {\raggedright\sffamily\bfseries\fontsize{23}{26.5}\selectfont
+    \PaperTitle\par}\vspace{4pt}
+  \ifblind
+    {\sffamily Anonymous manuscript\par}
+  \else
+    {\sffamily\bfseries\Authors\par}
+    {\small\sffamily\raggedright\Affiliations\par}
+  \fi
+  \vspace{4pt}{\hrule height .65pt}\vspace{1pt}%
+}
+\newcommand{\backheading}[1]{\par\addvspace{8pt}{\sffamily\bfseries\large#1\par}\nopagebreak}
+% Keep the methods in one place in the source, with a mode-specific location.
+\newcommand{\printmethods}{}
+\NewDocumentEnvironment{methods}{+b}{%
+  \iflife
+    \gdef\printmethods{\section{Methods}#1\par}%
+  \else
+    \section{Materials and methods}#1\par
+  \fi
+}{}
+\newif\ifcited
+\pretocmd{\NAT@citexnum}{\global\citedtrue\gdef\ActualCite{}}{}{}
+\pretocmd{\nocite}{\global\citedtrue\gdef\ActualCite{}}{}{}
+\AtBeginDocument{\ifdefined\HadCitations\global\citedtrue\fi}
+\AtEndDocument{\ifcsname ActualCite\endcsname
+  \immediate\write\@auxout{\string\gdef\string\HadCitations{}}%
+\fi}
+\newcommand{\printrefs}{\ifcited\begingroup
+  \bibliographystyle{unsrtnat}\bibliography{paperpile}\endgroup\fi}
+\newcommand{\startsupplement}{%
+  \clearpage\appendix
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}
+  \renewcommand{\thefigure}{S\arabic{figure}}
+  \renewcommand{\thetable}{S\arabic{table}}
+  \renewcommand{\theequation}{S\arabic{equation}}
+  \renewcommand{\theHfigure}{supp.\arabic{figure}}
+  \renewcommand{\theHtable}{supp.\arabic{table}}
+  \renewcommand{\theHequation}{supp.\arabic{equation}}
+  \renewcommand{\ArticleType}{SUPPLEMENTARY INFORMATION}
+  \section*{Supplementary information}
+  {\sffamily\bfseries\PaperTitle\par}%
+}
+\AtBeginDocument{\ifreview\linenumbers\fi}
+% Examples are separate from the author's text and hidden in writing mode.
+\newcommand{\example}[1]{\ifexamples\csname sample@#1\endcsname\fi}
+
+
+
+% ここから下は配布用の作例。学生は main.tex に自分の文章を書きます。
+\iflife
+\long\def\sample@abstract{%
+{Open with a biological question that a scientist outside the field can follow. Explain which observation is missing and how you obtained it. Give the main effect, the comparison group and a measure of uncertainty. Say where the effect weakened or disappeared. End with the biological interpretation that survives that test. Aim for one paragraph of about 130--150 words.}
+\par}
+\long\def\sample@introduction{%
+{Start with the phenomenon. Describe what changes across tissues, organisms or stages of disease, and why that variation matters. Give the reader a concrete outcome to follow through the paper.}
+
+{Use the closest studies to set up two explanations for the observation. Specify what those studies measured and which comparison could distinguish the explanations. Cite the primary work where each claim first appears.}
+
+{Close with the question, the study design and the principal finding. For a resource paper, identify the decision a reader can now make and the example that demonstrates it. Leave the detailed protocol for Methods.}
+\par}
+\long\def\sample@methods{%
+\subsection{Study design and biological material}
+{Define the independent unit, sampling frame, allocation, masking and sample-size rationale. Describe relevant age, sex, strain, tissue, source and timing. Give approvals, consent and protocol identifiers where applicable. For reused data, give accessions, release dates and the exact subset.}
+
+\subsection{Measurements and quality control}
+{Explain collection, measurement and processing in reproducible order. Identify key materials and software versions. State how batches, repeated measures, missing values and technical replicates were handled. List exclusions with counts and when each criterion was set.}
+
+\subsection{Primary comparison and sensitivity analyses}
+{Define the outcome, scale, comparator and adjustment variables. Distinguish prespecified analyses from those prompted by the data. Map each display to the underlying observations and analysis script. Document the decision that changes most in a sensitivity analysis.}
+
+\subsection{Statistical analysis}
+{Report independent sample sizes, effect estimates, interval definitions and their sampling unit. Identify test direction, assumptions, multiplicity handling and software. Explain what each dot, line and error bar means in its own legend.}
+
+{For an example of a data stewardship reference, see Wilkinson and colleagues~\citep{wilkinson2016fair}.}
+\par}
+\long\def\sample@results{%
+\subsection{The study system and the primary observation}
+{Define the independent units and exclusions. Give the primary effect with units and uncertainty. Show the distribution in Fig.~\ref{fig:paired}.}
+
+\subsection{Evidence that distinguishes the explanations}
+{Describe the critical comparison and what each explanation predicts. Report the direction and size of the effect in the control and test groups. Explain which alternative remains possible after the control.}
+
+\subsection{The boundary of the finding}
+{Apply the same endpoint in a second setting or under a credible alternative analysis. Show all planned conditions, including the one with the weakest evidence. Use Table~\ref{tab:contrast} to connect the summary to the individual observations.}
+\par}
+\long\def\sample@discussion{%
+{Answer the opening question in the first sentence. Explain how the most informative comparison changes the interpretation of earlier observations. A result that narrows two plausible explanations can be more useful than another large effect.}
+
+{Reconcile the finding with the strongest conflicting study. Identify a specific difference in population, timing, measurement or analysis that could account for the disagreement. Separate a proposed mechanism from an observation.}
+
+{State the largest remaining uncertainty, its likely direction and the claim it limits. Close with one discriminating experiment or one decision the evidence now supports. Keep the conclusion in this paragraph.}
+\par}
+\long\def\sample@displays{%
+\section*{Figures and tables}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.97\linewidth]{materials/example-life.pdf}
+  \caption{\textbf{Paired observations reveal variation in response.}
+    Illustrative data only. \textbf{a}, Lines connect baseline and follow-up measurements for eight independent units. Circles and diamonds indicate the two time points. \textbf{b}, Within-unit differences, ordered by magnitude. The vertical line marks zero change. Values are in arbitrary units.}
+  \label{fig:paired}
+\end{figure}
+
+\begin{table}[!htbp]
+  \caption{\textbf{Change from baseline in the illustrative dataset.}
+    Each row uses the same eight units. The median of paired changes is calculated before rounding.}
+  \label{tab:contrast}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    Measure & Units & Median & Range \\
+    \midrule
+    Baseline & 8 & 43.0 & 29 to 65 \\
+    Follow-up & 8 & 54.5 & 33 to 72 \\
+    Paired change & 8 & 9.5 & $-3$ to 18 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+{A useful legend identifies the comparison, the unit behind every point and the meaning of each interval. Include tests and multiplicity corrections if used. The example figure and table share one small dataset to demonstrate both formats. In a paper, use each display to answer a different question.}
+\par}
+\else
+\long\def\sample@abstract{%
+{Introduce the decision the user faces and the gap in current evidence. Define the task and the main contribution. State the comparison, the held-out unit and the primary metric. Report the magnitude of the gain and the setting in which it vanishes. End with a concrete implication for using the method or resource.}
+
+{\textbf{Keywords}\enspace task, domain, approach, evaluation}
+\par}
+\long\def\sample@introduction{%
+{Describe a real use case and a failure that a standard evaluation can miss. Name the input available at prediction time and what the output allows a user to decide.}
+
+{Compare the closest prior systems on one axis that matters for this task. Explain why a particular split, baseline or measurement is needed. Give related work its own section only if this comparison requires a sustained argument.}
+
+{State the contribution in a sentence that can be tested. Connect each claim to an experiment, including one designed to expose a failure. A dataset, an evaluation protocol or a negative result can be the main contribution.}
+\par}
+\long\def\sample@methods{%
+\subsection{Task, data and evaluation units}
+{Define the input, target and loss. Describe the source, license, filtering, labels and unit of generalization. Explain what must be disjoint across splits, how overlap was detected and which examples were removed. Reserve the test data for the final comparison.}
+
+\subsection{Method and comparators}
+{Explain the simplest viable baseline first. Identify the component that changes, the information shared by competing methods and the resources available to each. State how the model is fitted and how predictions are produced at test time.}
+
+\subsection{Training and evaluation}
+{Specify versions, tuning budgets, selection rules, seeds, metrics, uncertainty estimates and compute. Distinguish variation across test examples from variation across training runs. For hosted models, record the dated model ID, prompts, decoding, retries, costs and handling of invalid answers.}
+\par}
+\long\def\sample@results{%
+\subsection{Performance under the intended deployment split}
+{Lead with the primary comparison against the strongest relevant baseline. Report paired differences in metric units and their uncertainty. Interpret the effect at a realistic decision threshold or compute budget. Retain the exact denominators behind each comparison in Table~\ref{tab:scores}.}
+
+\subsection{Which component accounts for the difference?}
+{Remove or replace one component while keeping the data, tuning budget and evaluation rule fixed. Show whether the change exceeds variation across runs. Explain interactions that prevent attributing the effect to a single design choice.}
+
+\subsection{Generalization and failure modes}
+{Repeat the comparison under a plausible shift. Use Fig.~\ref{fig:shift} to show where the ordering changes. Examine a defined sample of errors and report category counts, overlap and disagreement. Explain why the errors matter for a user.}
+
+\subsection{Computational cost and limitations}
+{Give hardware, run time, memory and inference cost per useful output. Identify which conclusions depend on the data source, implementation or model release. Discuss leakage, privacy, bias and foreseeable misuse where relevant.}
+\par}
+\long\def\sample@discussion{%
+{Return to the original decision. State the best-supported finding, its boundary and the practical recommendation that follows. Identify the comparison that could change the recommendation.}
+
+{For an example of a reproducibility reference, see Pineau and colleagues~\citep{pineau2021reproducibility}.}
+\par}
+\long\def\sample@displays{%
+\section*{Tables and figures}
+\begin{table}[!htbp]
+  \caption{\textbf{Performance by evaluation split.}
+    Illustrative data only. Balanced accuracy is the mean recall across classes. Higher values are better. The last column is the candidate score minus the baseline score.}
+  \label{tab:scores}
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    Evaluation split & Baseline & Candidate & Difference \\
+    \midrule
+    Random split    & 0.77 & 0.81 & $+0.04$ \\
+    Held-out groups & 0.72 & 0.73 & $+0.01$ \\
+    External cohort & 0.65 & 0.62 & $-0.03$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.97\linewidth]{materials/example-info.pdf}
+  \caption{\textbf{The ordering reverses in the external cohort.}
+    Illustrative data only. Each line connects two models evaluated under the same split. The values are constructed examples with no estimated sampling uncertainty.}
+  \label{fig:shift}
+\end{figure}
+
+{For real comparisons, report sample size, variation across runs and uncertainty in paired differences. Specify the held-out unit and direction of the metric. The examples show two ways to present the same small dataset. Retain the more informative display if the other adds no evidence.}
+\par}
+\fi
+\long\def\sample@data{%
+Give stable identifiers for raw and processed data, the version used and the source data for each figure. For restricted records, explain who grants access, how to apply and what can be shared.
+\par}
+\long\def\sample@code{%
+Link to a tagged release and its archive. Identify the environment and the command that regenerates the primary result. Distinguish third-party software from code written for this study.
+\par}
+\long\def\sample@acknowledgements{%
+Credit non-author contributions with permission. Identify funders, grant numbers, award holders and the funders' role. Split Funding into a separate heading if requested.
+\par}
+\long\def\sample@contributions{%
+Identify who designed the study, collected and checked the data, ran the analysis, prepared figures and wrote or revised the paper. Confirm responsibilities with every author.
+\par}
+\long\def\sample@interests{%
+Collect and reconcile individual disclosures before writing the joint statement. Check any separate reporting requirements for relevant financial or non-financial relationships.
+\par}
+\long\def\sample@supplement{%
+\section{Extended methods}
+{Document the choices needed to reproduce a main-text result. Supply the inclusion log, exact parameter values and quality checks. If data cannot be distributed, explain how an authorized reader can reconstruct the analysis.}
+
+\section{Sensitivity analyses}
+{Vary one plausible assumption at a time. Identify the same outcome and population as in the main text, explain any change in denominator and report how the estimate moves. Reference each supplementary item from the main text.}
+
+
+\begin{table}[!htbp]
+  \caption{\textbf{Example index of supporting files.} Replace each description with a versioned, accessible file and the figure or table it reproduces.}
+  \label{tab:files}
+  \begin{tabularx}{\linewidth}{@{}lXl@{}}
+    \toprule
+    Item & Content & Suggested format \\
+    \midrule
+    Data 1 & Observations with units and a data dictionary & CSV \\
+    Data 2 & Inclusion and exclusion log & TSV \\
+    Data 3 & Underlying values for all main displays & CSV \\
+    Code 1 & Analysis entry point and locked environment & Archive \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\section{Reproduction notes}
+{State which release to download, how to verify inputs and what a successful run returns. Report expected runtime and a numerical tolerance when outputs vary. Follow the data from a single row to the corresponding figure panel.}
+\par}
+\endinput

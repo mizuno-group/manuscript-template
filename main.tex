@@ -1,0 +1,107 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[life]{manuscript} % life = 生命科学系 / info = 情報系
+\examplestrue                 % 執筆を始めるときは \examplesfalse に変更
+
+% 本文はこのファイルに英語で記入。文献は paperpile.bib，図は materials/ に追加。
+% \example{...} は作例の表示位置です。その下の空行に本文を書くと，切替後も残ります。
+% 必要な場合だけ次の行の先頭の % を外します。
+% \reviewtrue    % 行番号
+% \blindtrue     % PDFの著者・所属・謝辞等を非表示。本文・リンク・ソースは別途確認。
+% \withsifalse   % 補足を除いて出力
+
+\newcommand{\PaperTitle}{A concise title stating the main finding}
+\newcommand{\RunningTitle}{Short title}
+\newcommand{\Authors}{First Author\textsuperscript{1} and Corresponding Author\textsuperscript{1,2,*}}
+\newcommand{\Affiliations}{%
+  \textsuperscript{1}\,Laboratory of Molecular Pharmacokinetics, Graduate School of Pharmaceutical Sciences,\\
+  The University of Tokyo, 7-3-1 Hongo, Bunkyo, Tokyo, Japan\\
+  \textsuperscript{2}\,The Institute of Statistical Mathematics (ISM), Research Organization of Information and Systems,\\
+  190-8562 Tachikawa, Tokyo, Japan\\
+  \textsuperscript{*}\,Correspondence to \href{mailto:author@example.org}{author@example.org}}
+
+\begin{document}
+\frontmatter
+
+\section*{Abstract}
+\example{abstract}
+
+% \textbf{Keywords}\enspace ...
+% \section*{Significance statement}  % PNAS 等で必要な場合
+
+\section{Introduction}
+\example{introduction}
+% 引用例　Prior work~\citep{wilkinson2016fair} ...  （キーは文献に合わせて変更）
+
+% Methods はここに一度だけ書きます。life では Discussion の後，info ではこの位置に出ます。
+\begin{methods}
+\example{methods}
+% \subsection{Study design}
+
+\end{methods}
+
+\section{\modeTitle{Results}{Results and discussion}}
+\example{results}
+% \subsection{Main finding}
+% 図表参照の例　Fig.~\ref{fig:main} や Table~\ref{tab:main}
+
+\section{\modeTitle{Discussion}{Conclusion}}
+\example{discussion}
+% info では各結果の考察を直前の節にまとめ，ここには結論を書きます。
+
+\printmethods
+
+% ----- 公開情報・文献・開示 -----
+\ifexamples\clearpage\fi
+\backheading{Data availability}
+\example{data}
+
+\backheading{Code availability}
+\example{code}
+
+\printrefs
+
+\ifblind\else
+\backheading{Acknowledgements}
+\example{acknowledgements}
+
+\backheading{Author contributions}
+\example{contributions}
+
+\backheading{Competing interests}
+\example{interests}
+
+\fi
+
+% ----- 巻末図表 -----
+\clearpage
+\example{displays}
+% 以下の % を外し，ファイル名・図注・ラベルを変更してください。
+% \begin{figure}[!htbp]
+%   \centering
+%   \includegraphics[width=.95\linewidth]{materials/figure1.pdf}
+%   \caption{\textbf{Main finding.} Explain the panels, units and uncertainty.}
+%   \label{fig:main}
+% \end{figure}
+
+% \begin{table}[!htbp]
+%   \caption{\textbf{Comparison.} Define the groups and measures.}
+%   \label{tab:main}
+%   \centering
+%   \begin{tabular}{lrr}
+%     \toprule
+%     Group & Sample size & Estimate \\
+%     \midrule
+%     Group A &  &  \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+
+% ----- 補足（図・表・式はそれぞれ S1 から） -----
+\ifwithsi
+\startsupplement
+\example{supplement}
+% \section{Extended methods}
+
+\fi
+\end{document}
